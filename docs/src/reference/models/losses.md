@@ -24,6 +24,20 @@ loss(ŷ, y, agg=x->sum(x, dims=2))  # partial reduction
 loss(ŷ, y, agg=x->mean(w .* x))    # weighted mean
 loss(ŷ, y, agg=identity)           # no aggregation.
 ```
+### Weighted losses
+
+To apply per-sample weights, pass a custom `agg` function:
+```julia
+weights = [1.0, 2.0, 0.5]
+loss(ŷ, y, agg = x -> mean(weights .* x))
+```
+
+For positive-label weighting with `logitbinarycrossentropy`:
+```julia
+pos_weight, neg_weight = 2.0, 1.0
+weights = @. y * pos_weight + (1 - y) * neg_weight
+logitbinarycrossentropy(ŷ, y; agg = x -> mean(weights .* x))
+```
 
 ## Function listing
 
